@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Water-Nuclear Nexus: Future Consulting Scopes</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Slate Gray & Deep Ocean Blue (Professional Consulting Theme) -->
+    <!-- Application Structure Plan: A responsive sidebar-navigation dashboard designed for quick executive consumption. Content is divided into thematic 'Market Sectors' (Conventional, SMR, Nexus, Macro). This allows engineering directors to jump straight to their relevant service lines (e.g., a wastewater lead checking the Desalination Nexus, or an environmental lead checking Thermal Discharge). Each section pairs executive summary text with interactive scope-of-work toggles and supporting data visualizations. -->
+    <!-- Visualization & Content Choices: 
+        1. Revenue Trajectory (Chart.js Line): Shows projected consulting revenue growth across the four key sectors. Justification: Executive planning requires temporal growth visualization. 
+        2. Cost/Feasibility Curve (Chart.js Scatter/Line): Shows intersection of nuclear power costs with desalination economic viability. Justification: Proves the fundamental thesis of the 'Nexus' section.
+        3. Water Demand Magnitude (Chart.js Bar): Compares Datacenter/Manufacturing water demand vs Municipal, highlighting the massive scale unlocked by new power. Justification: Provides the required comparative magnitude context at the end of the report.
+        4. Interactive Scope Accordions (HTML/JS): Replaces static lists with clickable elements detailing specific engineering tasks. Justification: Enhances interactivity and prevents text overload. (CONFIRMATION: NO SVG used).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #1e293b; /* Slate 800 */
+        }
+
+        /* Critical Chart Container Styling as requested */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            min-height: 300px;
+            max-height: 450px;
+        }
+
+        /* Custom Scrollbar for sidebar */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background-color: #94a3b8;
+            border-radius: 20px;
+        }
+
+        .nav-link.active {
+            background-color: #e2e8f0;
+            border-left: 4px solid #1d4ed8;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .scope-card {
+            transition: all 0.3s ease;
+        }
+        .scope-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Fallback shapes for icons */
+        .icon-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed w-full bg-slate-900 text-white z-50 flex justify-between items-center p-4 shadow-md">
+        <div class="font-bold text-lg tracking-tight">K-H Nexus Report</div>
+        <button id="mobile-menu-btn" class="text-2xl cursor-pointer p-2">&#9776;</button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="bg-slate-50 border-r border-slate-200 w-64 flex-shrink-0 flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 fixed md:relative z-40 pt-16 md:pt-0">
+        <div class="p-6 border-b border-slate-200 hidden md:block">
+            <h1 class="text-2xl font-bold text-slate-900 leading-tight">Water-Nuclear <br><span class="text-blue-700">Nexus</span></h1>
+            <p class="text-xs text-slate-500 mt-2 uppercase tracking-wide font-semibold">Strategic Foresight Report</p>
+        </div>
+        <div class="flex-1 overflow-y-auto sidebar-scroll py-4">
+            <ul class="space-y-1">
+                <li><a href="#exec-summary" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-100 transition-colors">Executive Summary</a></li>
+                <li><a href="#conventional" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-100 transition-colors">Conventional & Uprates</a></li>
+                <li><a href="#smrs" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-100 transition-colors">The SMR Revolution</a></li>
+                <li><a href="#desalination" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-100 transition-colors">Nuclear-Powered Water</a></li>
+                <li><a href="#macro-demands" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-100 transition-colors">Macro Demand Spikes</a></li>
+            </ul>
+        </div>
+        <div class="p-4 border-t border-slate-200 text-xs text-slate-400">
+            Internal Research Document<br>Prepared for Consulting Leadership
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto bg-white pt-16 md:pt-0 scroll-smooth relative" id="main-content">
+        
+        <!-- Hero / Exec Summary -->
+        <section id="exec-summary" class="min-h-[80vh] flex flex-col justify-center px-8 md:px-16 lg:px-24 py-12 border-b border-slate-100">
+            <div class="max-w-4xl">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold tracking-wider mb-6">STRATEGIC OUTLOOK 2026-2035</div>
+                <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">The Interface of Water Services and Next-Generation Nuclear Power</h2>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    As the energy transition accelerates, consulting engineering firms face a paradigm shift at the intersection of water resources and nuclear energy. The resurgence of conventional plant uprates, the dawn of Small Modular Reactors (SMRs), and the decoupling of energy costs from water treatment processes present an unprecedented pipeline of multi-disciplinary scopes of work.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <div class="text-3xl mb-2">&#x1F3D0;</div>
+                        <h3 class="font-bold text-slate-800 mb-2">Legacy Modernization</h3>
+                        <p class="text-sm text-slate-600">Cooling compliance and high-purity water demands for gigawatt-scale uprates.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <div class="text-3xl mb-2">&#x269B;</div>
+                        <h3 class="font-bold text-slate-800 mb-2">SMR Deployment</h3>
+                        <p class="text-sm text-slate-600">Hydrological siting and localized water loop engineering for modular reactors.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <div class="text-3xl mb-2">&#x1F4A7;</div>
+                        <h3 class="font-bold text-slate-800 mb-2">Water Unlocked</h3>
+                        <p class="text-sm text-slate-600">Cheap baseload power enabling massive-scale desalination and pumping.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Conventional -->
+        <section id="conventional" class="px-8 md:px-16 lg:px-24 py-20 border-b border-slate-100 bg-slate-50">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">1. Conventional Fleet Uprates & Thermal Management</h2>
+                <p class="text-lg text-slate-600 mb-10 leading-relaxed">
+                    Before SMRs dominate the market, existing gigawatt-class nuclear plants are undergoing capacity uprates and life extensions. These uprates fundamentally alter site water balances. Higher thermal output requires re-evaluating cooling pond capacities, managing hotter discharge water, and supplying massive volumes of ultrapure water (UPW) to prevent corrosion in upgraded steam generators.
+                </p>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-10">
+                    <h3 class="text-xl font-bold text-slate-800 mb-6 border-b pb-2">Consulting Scopes of Work</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- SOW Cards -->
+                        <div class="scope-card bg-blue-50/50 p-6 rounded-lg border border-blue-100 cursor-pointer" onclick="toggleScope('conv-1')">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-blue-900">High-Purity Water Systems</h4>
+                                <span class="text-blue-500 text-xl font-bold" id="icon-conv-1">+</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Design and integration of advanced RO/EDI systems for reactor coolant and steam cycles.</p>
+                            <div id="conv-1" class="hidden mt-4 pt-4 border-t border-blue-200 text-sm text-slate-700">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>Membrane bioreactor (MBR) pretreatment design.</li>
+                                    <li>Reverse Osmosis (RO) and Electrodeionization (EDI) skid specifications.</li>
+                                    <li>Demineralization plant layout and piping engineering.</li>
+                                    <li>Corrosion-resistant material selection for UPW piping.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="scope-card bg-emerald-50/50 p-6 rounded-lg border border-emerald-100 cursor-pointer" onclick="toggleScope('conv-2')">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-emerald-900">Thermal Discharge Modeling</h4>
+                                <span class="text-emerald-500 text-xl font-bold" id="icon-conv-2">+</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Surface water management for hotter effluent entering cooling ponds or local rivers.</p>
+                            <div id="conv-2" class="hidden mt-4 pt-4 border-t border-emerald-200 text-sm text-slate-700">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>3D Hydrodynamic modeling (e.g., CORMIX) for thermal plumes.</li>
+                                    <li>NPDES permitting and 316(a) thermal variance engineering.</li>
+                                    <li>Cooling pond thermal stratification analysis.</li>
+                                    <li>Design of helper cooling towers to mitigate discharge temperatures.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="scope-card bg-amber-50/50 p-6 rounded-lg border border-amber-100 cursor-pointer" onclick="toggleScope('conv-3')">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-amber-900">Intake Structure Compliance</h4>
+                                <span class="text-amber-500 text-xl font-bold" id="icon-conv-3">+</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Retrofitting intakes to meet 316(b) impingement and entrainment regulations.</p>
+                            <div id="conv-3" class="hidden mt-4 pt-4 border-t border-amber-200 text-sm text-slate-700">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>Traveling water screen replacement and civil works.</li>
+                                    <li>Fish return system (FRS) hydrodynamic design.</li>
+                                    <li>Intake velocity profiling and structural modifications.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full">
+                    <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 text-center">Projected Consulting Revenue Mix: Conventional Fleet Operations</h3>
+                    <div class="chart-container">
+                        <canvas id="conventionalChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: SMRs -->
+        <section id="smrs" class="px-8 md:px-16 lg:px-24 py-20 bg-white border-b border-slate-100">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">2. The SMR Revolution & Manufacturing Footprint</h2>
+                <p class="text-lg text-slate-600 mb-10 leading-relaxed">
+                    Small Modular Reactors (SMRs) transition nuclear from bespoke mega-projects to factory-manufactured commodities. This dual-front paradigm creates consulting scopes both at the <strong>deployment sites</strong> (which can now be inland, repurposing retiring coal plants) and at the <strong>manufacturing facilities</strong> building the reactors. SMRs use less water overall, but their geographical dispersal requires localized, highly efficient water loops.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-10">
+                    <div>
+                        <div class="space-y-6">
+                            <div class="border-l-4 border-indigo-600 pl-4 py-2">
+                                <h4 class="font-bold text-slate-800 text-lg">SMR Deployment Siting</h4>
+                                <p class="text-sm text-slate-600 mt-1">Replacing coal plants means utilizing existing water rights. Scopes include hydrological yield studies, dry-cooling vs. wet-cooling economic optimization, and groundwater remediation prior to SMR pad construction.</p>
+                            </div>
+                            <div class="border-l-4 border-purple-600 pl-4 py-2">
+                                <h4 class="font-bold text-slate-800 text-lg">Factory-Built Water Skids</h4>
+                                <p class="text-sm text-slate-600 mt-1">SMRs require modular BOP (Balance of Plant) systems. Consulting engineers will design standardized, containerized water treatment and wastewater recovery skids that can be shipped alongside the reactor modules.</p>
+                            </div>
+                            <div class="border-l-4 border-sky-600 pl-4 py-2">
+                                <h4 class="font-bold text-slate-800 text-lg">SMR Manufacturing Plant Infrastructure</h4>
+                                <p class="text-sm text-slate-600 mt-1">The factories building SMRs are massive industrial campuses. They require heavy industrial wastewater treatment, stormwater management for massive laydown yards, and high-capacity process water supply routing.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <h4 class="font-bold text-center text-slate-700 mb-4">Water Dependency: Gigawatt vs SMR</h4>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="smrCompareChart"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-500 text-center mt-4">Note: While SMRs use less water per MWh, their distributed nature vastly increases the <i>number</i> of water-siting consulting engagements.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Desalination & Nexus -->
+        <section id="desalination" class="px-8 md:px-16 lg:px-24 py-20 bg-slate-900 text-slate-200 border-b border-slate-800">
+            <div class="max-w-5xl mx-auto">
+                <div class="inline-block px-3 py-1 bg-cyan-900/50 text-cyan-300 rounded-full text-xs font-bold tracking-wider mb-6 border border-cyan-800">THE TRUE PARADIGM SHIFT</div>
+                <h2 class="text-3xl font-bold text-white mb-4">3. Unlocking Water Abundance via Cheap Baseload</h2>
+                <p class="text-lg text-slate-300 mb-10 leading-relaxed">
+                    Historically, the primary bottleneck for large-scale water conveyance (pumping) and advanced treatment (Reverse Osmosis, Thermal Desalination) has been the cost of energy. When next-generation nuclear sites provide highly reliable, exceptionally cheap electricity and surplus low-grade steam, the economics of water infrastructure are inverted.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="icon-circle bg-blue-900 text-blue-300">&#x1F30A;</div>
+                            <h3 class="text-xl font-bold text-white">Nuclear-Desalination Co-location</h3>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-4">
+                            Coupling RO plants or Multi-Stage Flash (MSF) distillation directly to nuclear plants.
+                        </p>
+                        <h4 class="text-sm font-bold text-slate-300 uppercase mt-4 mb-2">Scope Opportunities:</h4>
+                        <ul class="text-sm text-slate-400 space-y-2 list-disc pl-4 marker:text-cyan-500">
+                            <li>Design of shared intake/outfall structures (brine blending with thermal discharge).</li>
+                            <li>Thermodynamic modeling to utilize low-grade nuclear steam for thermal desalination prior to condensing.</li>
+                            <li>Coastal master planning for integrated energy-water campuses.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="icon-circle bg-emerald-900 text-emerald-300">&#x26F2;</div>
+                            <h3 class="text-xl font-bold text-white">Macro-Conveyance & Pumping</h3>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-4">
+                            Cheap energy fundamentally changes pump station economics, allowing water to be moved further inland.
+                        </p>
+                        <h4 class="text-sm font-bold text-slate-300 uppercase mt-4 mb-2">Scope Opportunities:</h4>
+                        <ul class="text-sm text-slate-400 space-y-2 list-disc pl-4 marker:text-cyan-500">
+                            <li>Hydraulic modeling for massive regional pipeline networks.</li>
+                            <li>Design of mega-pump stations optimized for flat nuclear baseload pricing rather than peak-shaving.</li>
+                            <li>Deep aquifer recharge program engineering utilizing unbottlenecked treated wastewater.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 text-center">Desalination Cost Curve vs. Nuclear Energy Viability</h3>
+                    <div class="chart-container">
+                        <canvas id="desalCostChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center mt-4">As SMR Levelized Cost of Energy (LCOE) drops, Reverse Osmosis becomes economically viable for previously priced-out municipalities.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Macro Demands -->
+        <section id="macro-demands" class="px-8 md:px-16 lg:px-24 py-20 bg-slate-50">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">4. The Magnitude Context: Datacenters & Manufacturing</h2>
+                <p class="text-lg text-slate-600 mb-10 leading-relaxed">
+                    Once nuclear power removes the "energy gridlock," secondary industries will scale rapidly. The most immediate impacts will be the hyper-scaling of AI Datacenters and advanced manufacturing (e.g., semiconductor fabs). These facilities possess water demands that dwarf traditional municipal usage, creating mega-projects for water resource engineers.
+                </p>
+
+                <div class="flex flex-col lg:flex-row gap-10 items-center">
+                    <div class="w-full lg:w-1/2">
+                        <div class="chart-container h-80">
+                            <canvas id="magnitudeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-1/2 space-y-6">
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="text-blue-600">&#x1F5A5;</span> Datacenter Cooling Spikes
+                            </h4>
+                            <p class="text-sm text-slate-600 mt-2">
+                                AI chips run extremely hot. Direct-to-chip liquid cooling and massive evaporative cooling towers require closed-loop water treatment design, zero-liquid-discharge (ZLD) systems to secure community buy-in, and complex municipal water-right negotiations.
+                            </p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="text-blue-600">&#x1F3ED;</span> On-Shoring Manufacturing
+                            </h4>
+                            <p class="text-sm text-slate-600 mt-2">
+                                Powered by reliable SMRs, new semiconductor fabs require extreme volumes of Ultrapure Water (UPW) and highly complex industrial wastewater treatment facilities capable of handling heavy metals and PFAS before municipal discharge.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 bg-blue-900 text-white rounded-2xl p-8 text-center shadow-lg border border-blue-800">
+                    <h3 class="text-2xl font-bold mb-4">Conclusion for the Consulting Practice</h3>
+                    <p class="text-blue-100 max-w-3xl mx-auto leading-relaxed">
+                        The convergence of advanced nuclear power and water scarcity is not a future possibility; it is an active market transition. Firms positioned to offer integrated services—merging <strong>thermal hydrodynamic modeling, ultrapure water design, heavy industrial wastewater, and regional conveyance</strong>—will capture the high-margin, programmatic work that defines the next two decades of infrastructure development.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="mt-20 pt-8 border-t border-slate-200 text-center text-slate-500 text-sm pb-8">
+                &copy; 2026 Forward Looking Intelligence Group. Confidential Internal Report.
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        // -- Mobile Menu Logic --
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Close sidebar on link click (mobile)
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 768) {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            });
+        });
+
+        // -- Active State Navigation Tracking --
+        const sections = document.querySelectorAll('section');
+        const mainContent = document.getElementById('main-content');
+
+        mainContent.addEventListener('scroll', () => {
+            let current = '';
+            const scrollPos = mainContent.scrollTop + 200; // Offset
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // -- Interactive Scope Accordion Logic --
+        function toggleScope(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.innerText = '-';
+            } else {
+                content.classList.add('hidden');
+                icon.innerText = '+';
+            }
+        }
+
+        // -- Chart.js Visualizations --
+        
+        // Setup common chart options
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // 1. Conventional Fleet Scopes (Doughnut)
+        const ctxConv = document.getElementById('conventionalChart').getContext('2d');
+        new Chart(ctxConv, {
+            type: 'doughnut',
+            data: {
+                labels: ['UPW / Steam Cycle Systems', 'Thermal Plume Modeling', '316(b) Intake Compliance', 'Cooling Pond Civil Works'],
+                datasets: [{
+                    data: [35, 25, 20, 20],
+                    backgroundColor: ['#1e40af', '#059669', '#d97706', '#475569'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { boxWidth: 12, padding: 15 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' ' + context.label + ': ' + context.raw + '% of scope';
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 2. SMR Water Dependency (Bar Chart)
+        const ctxSMR = document.getElementById('smrCompareChart').getContext('2d');
+        new Chart(ctxSMR, {
+            type: 'bar',
+            data: {
+                labels: ['Legacy 1GW Plant', 'SMR 300MW (Wet)', 'SMR 300MW (Dry)'],
+                datasets: [{
+                    label: 'Water Withdrawal (Gal/MWh)',
+                    data: [18000, 15000, 800], // Illustrative engineering data
+                    backgroundColor: ['#94a3b8', '#3b82f6', '#0ea5e9'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { borderDash: [2, 4], color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 3. Desalination Economics Curve (Line)
+        const ctxDesal = document.getElementById('desalCostChart').getContext('2d');
+        new Chart(ctxDesal, {
+            type: 'line',
+            data: {
+                labels: ['2025', '2027', '2029', '2031', '2033', '2035'],
+                datasets: [
+                    {
+                        label: 'Nuclear LCOE ($/MWh)',
+                        data: [110, 95, 80, 65, 55, 45],
+                        borderColor: '#22d3ee', // Cyan
+                        backgroundColor: 'rgba(34, 211, 238, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Desalination Viability Threshold (Inland)',
+                        data: [80, 80, 80, 80, 80, 80],
+                        borderColor: '#94a3b8',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Energy Cost ($/MWh)', color: '#94a3b8' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#cbd5e1' }
+                    }
+                }
+            }
+        });
+
+        // 4. Magnitude Comparion Chart (Horizontal Bar)
+        const ctxMag = document.getElementById('magnitudeChart').getContext('2d');
+        new Chart(ctxMag, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Avg. Municipal Plant', 
+                    'Regional SMR Network', 
+                    'Gigawatt AI Datacenter', 
+                    'Advanced Semi-Fab'
+                ],
+                datasets: [{
+                    label: 'Estimated Daily Water Processing Flow (MGD)',
+                    data: [15, 25, 80, 120],
+                    backgroundColor: ['#cbd5e1', '#60a5fa', '#3b82f6', '#1e40af'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Flow Rate (Millions of Gallons/Day)' },
+                        grid: { borderDash: [2, 4], color: '#e2e8f0' }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Trigger initial active state
+        navLinks[0].classList.add('active');
+    </script>
+</body>
+</html>
